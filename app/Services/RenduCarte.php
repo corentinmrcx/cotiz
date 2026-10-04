@@ -29,6 +29,7 @@ class RenduCarte
         return new DonneesCarte(
             saison: str_replace('-', ' - ', $saison->libelle),
             nomComplet: $adhesion->nomComplet(),
+            nom: mb_strtoupper($adhesion->nom),
             nbAdultes: $adhesion->nb_adultes,
             nbEnfants: $adhesion->nbEnfants(),
             cotisation: FormateurMontant::euros($adhesion->cotisation_calculee),

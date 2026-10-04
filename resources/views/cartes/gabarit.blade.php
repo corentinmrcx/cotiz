@@ -55,7 +55,7 @@
 
     <section class="face verso">
         <div class="bandeau"></div>
-        <p class="nom">{{ $carte->nomComplet }}</p>
+        <p class="nom">{{ $carte->nom }}</p>
         <p class="libelle-adultes">NB ADULTES :</p>
         <p class="libelle-enfants">NB ENFANTS :</p>
         <p class="libelle-cotisation">COTISATION :</p>
