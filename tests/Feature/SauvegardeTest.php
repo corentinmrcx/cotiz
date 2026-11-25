@@ -12,6 +12,7 @@ use App\Services\SauvegardeApplication;
 use Database\Seeders\ReglageSeeder;
 use Database\Seeders\SaisonSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use ZipArchive;
@@ -100,6 +101,36 @@ class SauvegardeTest extends TestCase
         $this->assertSame('Camille Martin', Reglage::valeur(CleReglage::AttestationSignataireNom));
 
         unlink($archive);
+    }
+
+    public function test_une_sauvegarde_anterieure_aux_attestations_reste_restaurable(): void
+    {
+        $saison = (array) DB::table('saisons')->first();
+        $adhesion = [
+            'id' => 1, 'saison_id' => $saison['id'], 'numero' => '2526-001', 'nom' => 'Dupont', 'prenom' => 'Marie',
+            'nb_adultes' => 1, 'nb_enfants_famille' => 0, 'nb_enfants_seuls' => 0, 'cotisation_calculee' => 8,
+            'statut' => 'envoye', 'created_at' => now(), 'updated_at' => now(),
+        ];
+        $chemin = tempnam(sys_get_temp_dir(), 'cotiz-test-').'.zip';
+        $zip = new ZipArchive;
+        $zip->open($chemin, ZipArchive::CREATE);
+        $zip->addFromString('cotiz-sauvegarde.json', json_encode([
+            'version' => 1,
+            'saisons' => [$saison],
+            'adhesions' => [$adhesion],
+            'destinataires' => [],
+            'reglages' => ['asso_nom' => 'Foyer de Soudron'],
+        ]));
+        $zip->close();
+
+        app(SauvegardeApplication::class)->restaurer($chemin);
+
+        $restauree = Adhesion::query()->sole();
+        $this->assertNull($restauree->chemin_attestation);
+        $this->assertNull($restauree->date_envoi_attestation);
+        $this->assertNull(Reglage::valeur(CleReglage::AttestationSignataireNom));
+
+        unlink($chemin);
     }
 
     public function test_une_archive_qui_n_est_pas_une_sauvegarde_est_refusee_sans_rien_toucher(): void

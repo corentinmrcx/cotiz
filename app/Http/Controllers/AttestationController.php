@@ -29,21 +29,6 @@ class AttestationController extends Controller
 
         abort_if($saison === null, 404);
 
-        return response($rendu->html($this->adhesionFictive($saison)));
-    }
-
-    private function adhesionFictive(Saison $saison): Adhesion
-    {
-        $adhesion = new Adhesion([
-            'nom' => 'Dupont',
-            'prenom' => 'Marie',
-            'montant_encaisse' => 19,
-            'date_reglement' => now()->subWeek(),
-            'mode_reglement' => 'CB',
-        ]);
-
-        $adhesion->setRelation('saison', $saison);
-
-        return $adhesion;
+        return response($rendu->htmlFictif($saison));
     }
 }

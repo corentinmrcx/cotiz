@@ -72,6 +72,8 @@ Depuis la liste des adhésions, générer pour une adhésion une **attestation d
 | `tests/TestCase.php` | Faux mail et faux stockage pour tous les tests |
 | `Makefile` | Cible `check` (Pint + tests) |
 
+Nommage : le PDF porte le numéro d'adhésion (`…_NOM-Prenom_2526-001.pdf`) pour que deux homonymes n'écrasent jamais l'attestation de l'autre.
+
 Ordre : règle d'éligibilité et montant en lettres → rendu et génération → envoi → écrans → sauvegarde → `make check`.
 
 Alternative écartée : ajouter les champs à `ReglagesForm` / `Parametres` — un second éditeur riche et deux uploads alourdiraient un composant déjà long ; une section dédiée reste lisible.

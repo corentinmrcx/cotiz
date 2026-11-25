@@ -6,6 +6,7 @@ use App\Dto\DonneesAttestation;
 use App\Enums\CleReglage;
 use App\Models\Adhesion;
 use App\Models\Reglage;
+use App\Models\Saison;
 
 class RenduAttestation
 {
@@ -15,6 +16,20 @@ class RenduAttestation
             'attestation' => $this->donnees($adhesion),
             'police' => DataUri::policeMontserrat(),
         ])->render();
+    }
+
+    public function htmlFictif(Saison $saison): string
+    {
+        $adhesion = new Adhesion([
+            'nom' => 'Dupont',
+            'prenom' => 'Marie',
+            'montant_encaisse' => 19,
+            'date_reglement' => now()->subWeek(),
+            'mode_reglement' => 'CB',
+        ]);
+        $adhesion->setRelation('saison', $saison);
+
+        return $this->html($adhesion);
     }
 
     public function donnees(Adhesion $adhesion): DonneesAttestation

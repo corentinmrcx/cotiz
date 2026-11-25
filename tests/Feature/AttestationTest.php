@@ -126,7 +126,7 @@ class AttestationTest extends TestCase
 
         $chemin = app(GenerateurAttestation::class)->generer($adhesion);
 
-        $this->assertSame('attestations/2025-2026/AttestationPaiement_FoyerSoudron_2025-2026_DUPONT-Marie.pdf', $chemin);
+        $this->assertSame('attestations/2025-2026/AttestationPaiement_FoyerSoudron_2025-2026_DUPONT-Marie_2526-001.pdf', $chemin);
         $this->assertSame($chemin, $adhesion->refresh()->chemin_attestation);
         $pdf = Storage::disk('data')->get($chemin);
         $this->assertStringStartsWith('%PDF', $pdf);
@@ -178,6 +178,51 @@ class AttestationTest extends TestCase
         $adhesion->refresh();
         $this->assertNull($adhesion->date_envoi_attestation);
         $this->assertSame(StatutAdhesion::Envoye, $adhesion->statut);
+    }
+
+    public function test_deux_homonymes_ont_chacun_leur_attestation(): void
+    {
+        $premier = $this->adhesionPayee();
+        $homonyme = $this->adhesionPayee();
+        $homonyme->update(['montant_encaisse' => 8]);
+
+        $cheminPremier = app(GenerateurAttestation::class)->generer($premier);
+        $cheminHomonyme = app(GenerateurAttestation::class)->generer($homonyme->refresh());
+
+        $this->assertNotSame($cheminPremier, $cheminHomonyme);
+        Storage::disk('data')->assertExists($cheminPremier);
+        Storage::disk('data')->assertExists($cheminHomonyme);
+    }
+
+    public function test_une_erreur_du_serveur_smtp_est_affichee_sans_dater_l_envoi(): void
+    {
+        $adhesion = $this->adhesionPayee();
+        Mail::shouldReceive('purge');
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('SMTP injoignable'));
+
+        Livewire::test(Liste::class)
+            ->call('envoyerAttestation', $adhesion->id)
+            ->assertSet('erreur', 'Échec de l\'envoi de l\'attestation 2526-001 : SMTP injoignable');
+
+        $adhesion->refresh();
+        $this->assertNull($adhesion->date_envoi_attestation);
+        $this->assertSame(StatutAdhesion::Envoye, $adhesion->statut);
+    }
+
+    public function test_un_renvoi_met_a_jour_la_date_affichee_dans_la_liste(): void
+    {
+        $adhesion = $this->adhesionPayee();
+        $this->travelTo(now()->setDate(2025, 9, 1)->setTime(10, 0));
+        Livewire::test(Liste::class)->call('envoyerAttestation', $adhesion->id);
+
+        $this->travelTo(now()->setDate(2025, 9, 15)->setTime(18, 30));
+        Livewire::test(Liste::class)
+            ->call('envoyerAttestation', $adhesion->id)
+            ->assertSee('Attestation envoyée le 15/09/2025 18:30')
+            ->assertSee('Renvoyer l&#039;attestation', false);
+
+        Mail::assertSentCount(2);
+        $this->assertSame('2025-09-15 18:30', $adhesion->refresh()->date_envoi_attestation->format('Y-m-d H:i'));
     }
 
     public function test_l_envoi_depuis_la_liste_confirme_le_succes(): void
@@ -258,6 +303,14 @@ class AttestationTest extends TestCase
             ->assertHasErrors(['form.signature']);
 
         $this->assertSame('visuels/attestation-signature.png', Reglage::valeur(CleReglage::AttestationSignature));
+    }
+
+    public function test_une_signature_de_plus_de_2_mo_est_refusee(): void
+    {
+        Livewire::test(Attestations::class)
+            ->set('form.signature', UploadedFile::fake()->image('cachet.png')->size(2049))
+            ->call('enregistrer')
+            ->assertHasErrors(['form.signature']);
     }
 
     public function test_les_reglages_generaux_n_ecrasent_pas_ceux_des_attestations(): void

@@ -36,7 +36,7 @@ class GenerateurAttestation
 
     public function nomFichier(Adhesion $adhesion): string
     {
-        return NormalisateurNomFichier::documentDAdhesion('AttestationPaiement', $adhesion);
+        return NormalisateurNomFichier::documentDAdhesion('AttestationPaiement', $adhesion).'_'.$adhesion->numero;
     }
 
     private function verifierQueLAttestationEstPossible(Adhesion $adhesion): void
