@@ -26,6 +26,8 @@ class Adhesion extends Model
         'erreur_envoi',
         'chemin_pdf',
         'chemin_png',
+        'chemin_attestation',
+        'date_envoi_attestation',
     ];
 
     protected function casts(): array
@@ -38,6 +40,7 @@ class Adhesion extends Model
             'montant_encaisse' => 'decimal:2',
             'date_reglement' => 'date',
             'date_envoi' => 'datetime',
+            'date_envoi_attestation' => 'datetime',
             'statut' => StatutAdhesion::class,
         ];
     }
@@ -57,6 +60,19 @@ class Adhesion extends Model
         return trim(mb_strtoupper($this->nom).' '.($this->prenom ?? ''));
     }
 
+    public function prenomNom(): string
+    {
+        return trim(($this->prenom ?? '').' '.mb_strtoupper($this->nom));
+    }
+
+    public function libelleModeReglement(): string
+    {
+        return match ($this->mode_reglement) {
+            'CB' => 'Carte bancaire',
+            default => (string) $this->mode_reglement,
+        };
+    }
+
     public function nbEnfants(): int
     {
         return $this->nb_enfants_famille + $this->nb_enfants_seuls;
@@ -65,5 +81,29 @@ class Adhesion extends Model
     public function emailsDestinataires(): array
     {
         return $this->destinataires->pluck('email')->all();
+    }
+
+    /** @return list<string> */
+    public function manquesPourAttestation(): array
+    {
+        $manques = [];
+
+        if ($this->statut !== StatutAdhesion::Envoye) {
+            $manques[] = 'la carte d\'adhérent doit d\'abord avoir été envoyée';
+        }
+
+        if ($this->montant_encaisse === null || (float) $this->montant_encaisse <= 0) {
+            $manques[] = 'le montant encaissé n\'est pas renseigné';
+        }
+
+        if ($this->date_reglement === null) {
+            $manques[] = 'la date de règlement n\'est pas renseignée';
+        }
+
+        if (blank($this->mode_reglement)) {
+            $manques[] = 'le mode de règlement n\'est pas renseigné';
+        }
+
+        return $manques;
     }
 }

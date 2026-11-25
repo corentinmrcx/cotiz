@@ -284,3 +284,6 @@ legend { font-weight: 700; padding: 0 0.4rem; }
 .editeur-zone { min-height: 16rem; padding: 0.6rem 0.75rem; font-weight: 400; outline: none; overflow-y: auto; }
 .confirmation { color: var(--vert-fonce); font-weight: 600; }
 .editeur ~ .aide { margin-top: 0.75rem; }
+
+.apercu-visuel { display: flex; align-items: center; justify-content: center; width: 220px; height: 120px; border: 1px solid var(--gris); border-radius: 6px; margin: 0.25rem 0 0.5rem; background: #fff; }
+.apercu-visuel img { max-width: 200px; max-height: 100px; }

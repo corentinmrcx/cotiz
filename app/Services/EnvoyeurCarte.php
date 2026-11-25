@@ -2,12 +2,10 @@
 
 namespace App\Services;
 
-use App\Enums\CleReglage;
+use App\Enums\ModeleMail;
 use App\Enums\StatutAdhesion;
 use App\Mail\CarteAdherentMail;
 use App\Models\Adhesion;
-use App\Models\Reglage;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -25,7 +23,7 @@ class EnvoyeurCarte
             $this->generateur->generer($adhesion);
             $this->configurateur->appliquerReglages();
 
-            $this->destinataires($adhesion)->send($this->mail($adhesion));
+            DestinatairesAdhesion::envoiPour($adhesion)->send($this->mail($adhesion));
 
             $adhesion->update([
                 'statut' => StatutAdhesion::Envoye,
@@ -40,23 +38,12 @@ class EnvoyeurCarte
         }
     }
 
-    private function destinataires(Adhesion $adhesion)
-    {
-        $envoi = Mail::to($adhesion->emailsDestinataires());
-
-        if (Reglage::valeur(CleReglage::CopieCacheeActive) === '1') {
-            $envoi->bcc(Reglage::valeur(CleReglage::ExpediteurEmail));
-        }
-
-        return $envoi;
-    }
-
     private function mail(Adhesion $adhesion): CarteAdherentMail
     {
         return new CarteAdherentMail(
-            objet: $this->composeur->objet($adhesion),
-            corpsHtml: $this->composeur->corpsHtml($adhesion),
-            corpsTexte: $this->composeur->corpsTexte($adhesion),
+            objet: $this->composeur->objet(ModeleMail::CarteAdherent, $adhesion),
+            corpsHtml: $this->composeur->corpsHtml(ModeleMail::CarteAdherent, $adhesion),
+            corpsTexte: $this->composeur->corpsTexte(ModeleMail::CarteAdherent, $adhesion),
             cheminPng: Storage::disk('data')->path($adhesion->chemin_png),
             cheminPdf: Storage::disk('data')->path($adhesion->chemin_pdf),
             nomFichierPdf: basename($adhesion->chemin_pdf),

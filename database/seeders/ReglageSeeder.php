@@ -37,6 +37,13 @@ class ReglageSeeder extends Seeder
             CleReglage::AssoEmailAffiche->value => 'contact@exemple.org',
             CleReglage::AssoAdresse->value => '1 Rue de l\'Église 51320 Soudron',
             CleReglage::DelaiEntreEnvois->value => '2',
+            CleReglage::AttestationSignataireNom->value => null,
+            CleReglage::AttestationSignataireQualite->value => 'Trésorière',
+            CleReglage::AttestationLieu->value => 'Soudron',
+            CleReglage::AttestationSignature->value => null,
+            CleReglage::AttestationLogo->value => null,
+            CleReglage::AttestationMailObjet->value => 'Attestation de paiement de votre adhésion {{saison}} — {{asso_nom}}',
+            CleReglage::AttestationMailCorps->value => file_get_contents(__DIR__.'/textes/attestation_mail_corps.txt'),
         ];
     }
 }

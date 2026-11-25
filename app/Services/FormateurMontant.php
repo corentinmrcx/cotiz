@@ -11,4 +11,9 @@ class FormateurMontant
 
         return number_format($valeur, $decimales, ',', ' ');
     }
+
+    public static function eurosAvecCentimes(float|string|null $montant): string
+    {
+        return number_format((float) $montant, 2, ',', ' ');
+    }
 }

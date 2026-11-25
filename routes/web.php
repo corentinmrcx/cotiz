@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ApercuCarteController;
+use App\Http\Controllers\AttestationController;
 use App\Http\Controllers\ClasseurModeleController;
 use App\Http\Controllers\FichierCarteController;
 use App\Http\Controllers\HistoriqueController;
@@ -37,5 +38,8 @@ Route::middleware(RequireAuthWhenEnabled::class)->group(function () {
     Route::get('/cartes/{adhesion}/{format}', [FichierCarteController::class, 'afficher'])
         ->whereIn('format', ['pdf', 'png'])
         ->name('cartes.fichier');
+
+    Route::get('/attestations/apercu', [AttestationController::class, 'apercuFictif'])->name('attestations.apercu');
+    Route::get('/adhesions/{adhesion}/attestation', [AttestationController::class, 'generer'])->name('attestations.generer');
 
 });

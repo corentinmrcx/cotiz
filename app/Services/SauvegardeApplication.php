@@ -16,7 +16,7 @@ class SauvegardeApplication
 
     private const FICHIER_DONNEES = 'cotiz-sauvegarde.json';
 
-    private const DOSSIERS_FICHIERS = ['visuels', 'cartes'];
+    private const DOSSIERS_FICHIERS = ['visuels', 'cartes', 'attestations'];
 
     public function __construct(private EtatSauvegarde $etat) {}
 

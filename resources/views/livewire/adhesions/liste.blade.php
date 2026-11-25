@@ -17,6 +17,9 @@
     @if ($message)
         <p class="message succes">{{ $message }}</p>
     @endif
+    @if ($erreur)
+        <p class="message erreur">{{ $erreur }}</p>
+    @endif
 
     @if (! $saison)
         <p class="message erreur">Aucune saison active. Créez-en une dans les Réglages.</p>
@@ -60,6 +63,9 @@
                                 @if ($adhesion->date_envoi)
                                     <small class="aide-ligne">{{ $adhesion->date_envoi->format('d/m/Y H:i') }}</small>
                                 @endif
+                                @if ($adhesion->date_envoi_attestation)
+                                    <small class="aide-ligne">Attestation envoyée le {{ $adhesion->date_envoi_attestation->format('d/m/Y H:i') }}</small>
+                                @endif
                             </td>
                             <td>
                                 @if ($adhesion->chemin_pdf)
@@ -74,6 +80,13 @@
                                     <summary title="Actions">⋯</summary>
                                     <div class="menu-actions-liste">
                                         <button type="button" wire:click="renvoyer({{ $adhesion->id }})" wire:confirm="Envoyer la carte {{ $adhesion->numero }} par mail ?" @disabled($traitement)>{{ $adhesion->statut === \App\Enums\StatutAdhesion::AEnvoyer ? 'Envoyer' : 'Renvoyer' }}</button>
+                                        @php($manquesAttestation = $adhesion->manquesPourAttestation())
+                                        @if ($manquesAttestation === [])
+                                            <a href="{{ route('attestations.generer', $adhesion) }}" target="_blank">Aperçu de l'attestation</a>
+                                            <button type="button" wire:click="envoyerAttestation({{ $adhesion->id }})" wire:confirm="Envoyer l'attestation de paiement {{ $adhesion->numero }} par mail à {{ implode(', ', $adhesion->emailsDestinataires()) }} ?" @disabled($traitement)>{{ $adhesion->date_envoi_attestation ? 'Renvoyer l\'attestation' : 'Envoyer l\'attestation' }}</button>
+                                        @else
+                                            <button type="button" disabled title="{{ ucfirst(implode(' ; ', $manquesAttestation)) }}">Attestation indisponible</button>
+                                        @endif
                                         <a href="{{ route('adhesions.modifier', $adhesion) }}">Modifier</a>
                                         <button type="button" class="danger" wire:click="supprimer({{ $adhesion->id }})" wire:confirm="Supprimer l'adhésion {{ $adhesion->numero }} ?">Supprimer</button>
                                     </div>

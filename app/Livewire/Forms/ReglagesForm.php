@@ -78,14 +78,16 @@ class ReglagesForm extends Form
 
     public function charger(): void
     {
-        foreach (Reglage::tous() as $cle => $valeur) {
-            if ($cle === CleReglage::CopieCacheeActive->value) {
+        foreach (CleReglage::generales() as $cle) {
+            $valeur = Reglage::valeur($cle);
+
+            if ($cle === CleReglage::CopieCacheeActive) {
                 $this->copie_cachee_active = $valeur === '1';
 
                 continue;
             }
 
-            $this->{$cle} = $valeur ?? '';
+            $this->{$cle->value} = $valeur ?? '';
         }
     }
 
@@ -93,7 +95,7 @@ class ReglagesForm extends Form
     {
         $this->validate();
 
-        foreach (CleReglage::cases() as $cle) {
+        foreach (CleReglage::generales() as $cle) {
             Reglage::definir($cle, $this->valeurAEnregistrer($cle));
         }
     }

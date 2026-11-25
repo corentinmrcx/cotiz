@@ -3,5 +3,6 @@
 
     <livewire:reglages.saisons />
     <livewire:reglages.parametres />
+    <livewire:reglages.attestations />
     <livewire:reglages.sauvegarde />
 </x-layouts.app>

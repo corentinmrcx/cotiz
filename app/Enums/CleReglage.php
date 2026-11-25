@@ -18,6 +18,13 @@ enum CleReglage: string
     case AssoEmailAffiche = 'asso_email_affiche';
     case AssoAdresse = 'asso_adresse';
     case DelaiEntreEnvois = 'delai_entre_envois';
+    case AttestationSignataireNom = 'attestation_signataire_nom';
+    case AttestationSignataireQualite = 'attestation_signataire_qualite';
+    case AttestationLieu = 'attestation_lieu';
+    case AttestationSignature = 'attestation_signature';
+    case AttestationLogo = 'attestation_logo';
+    case AttestationMailObjet = 'attestation_mail_objet';
+    case AttestationMailCorps = 'attestation_mail_corps';
 
     public function estSensible(): bool
     {
@@ -25,5 +32,22 @@ enum CleReglage: string
             self::SmtpPassword => true,
             default => false,
         };
+    }
+
+    public function concerneLesAttestations(): bool
+    {
+        return str_starts_with($this->value, 'attestation_');
+    }
+
+    /** @return list<self> */
+    public static function generales(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $cle) => ! $cle->concerneLesAttestations()));
+    }
+
+    /** @return list<self> */
+    public static function desAttestations(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $cle) => $cle->concerneLesAttestations()));
     }
 }

@@ -4,13 +4,16 @@ namespace App\Livewire\Adhesions;
 
 use App\Enums\CleReglage;
 use App\Enums\StatutAdhesion;
+use App\Exceptions\AttestationImpossible;
 use App\Models\Adhesion;
 use App\Models\Reglage;
 use App\Models\Saison;
+use App\Services\EnvoyeurAttestation;
 use App\Services\EnvoyeurCarte;
 use App\Services\GenerateurCarte;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Throwable;
 
 class Liste extends Component
 {
@@ -23,6 +26,8 @@ class Liste extends Component
 
     public ?string $message = null;
 
+    public ?string $erreur = null;
+
     public ?string $traitement = null;
 
     /** @var int[] */
@@ -33,6 +38,7 @@ class Liste extends Component
     public function mount(): void
     {
         $this->message = session('message');
+        $this->erreur = session('erreur');
     }
 
     public function supprimer(int $adhesionId): void
@@ -87,6 +93,22 @@ class Liste extends Component
         $this->message = $adhesion->refresh()->statut === StatutAdhesion::Envoye
             ? sprintf('Carte %s envoyée.', $adhesion->numero)
             : sprintf('Échec de l\'envoi de la carte %s.', $adhesion->numero);
+    }
+
+    public function envoyerAttestation(int $adhesionId, EnvoyeurAttestation $envoyeur): void
+    {
+        $adhesion = Adhesion::query()->findOrFail($adhesionId);
+        $this->message = null;
+        $this->erreur = null;
+
+        try {
+            $envoyeur->envoyer($adhesion);
+            $this->message = sprintf('Attestation %s envoyée.', $adhesion->numero);
+        } catch (AttestationImpossible $refus) {
+            $this->erreur = $refus->getMessage();
+        } catch (Throwable $echec) {
+            $this->erreur = sprintf('Échec de l\'envoi de l\'attestation %s : %s', $adhesion->numero, $echec->getMessage());
+        }
     }
 
     public function interrompre(): void

@@ -3,29 +3,36 @@
 namespace App\Services;
 
 use App\Enums\CleReglage;
+use App\Enums\ModeleMail;
 use App\Models\Adhesion;
 use App\Models\Reglage;
 
 class ComposeurMail
 {
-    public function objet(Adhesion $adhesion): string
+    public const VARIABLES = [
+        'nom', 'prenom', 'saison', 'cotisation', 'nb_adultes', 'nb_enfants',
+        'tarif_adulte', 'tarif_enfant_famille', 'tarif_enfant_seul', 'asso_nom', 'asso_email',
+        'montant', 'date_reglement', 'mode_reglement',
+    ];
+
+    public function objet(ModeleMail $modele, Adhesion $adhesion): string
     {
-        return $this->remplacerVariables(Reglage::valeur(CleReglage::MailObjet, ''), $adhesion);
+        return $this->remplacerVariables(Reglage::valeur($modele->cleObjet(), ''), $adhesion);
     }
 
-    public function corps(Adhesion $adhesion): string
+    public function corps(ModeleMail $modele, Adhesion $adhesion): string
     {
-        return $this->remplacerVariables(Reglage::valeur(CleReglage::MailCorps, ''), $adhesion);
+        return $this->remplacerVariables(Reglage::valeur($modele->cleCorps(), ''), $adhesion);
     }
 
-    public function corpsHtml(Adhesion $adhesion): string
+    public function corpsHtml(ModeleMail $modele, Adhesion $adhesion): string
     {
-        return NettoyeurHtmlMail::enHtml($this->corps($adhesion));
+        return NettoyeurHtmlMail::enHtml($this->corps($modele, $adhesion));
     }
 
-    public function corpsTexte(Adhesion $adhesion): string
+    public function corpsTexte(ModeleMail $modele, Adhesion $adhesion): string
     {
-        return NettoyeurHtmlMail::enTexte($this->corps($adhesion));
+        return NettoyeurHtmlMail::enTexte($this->corps($modele, $adhesion));
     }
 
     /** @return array<string, string> */
@@ -45,6 +52,9 @@ class ComposeurMail
             'tarif_enfant_seul' => FormateurMontant::euros($saison->tarif_enfant_seul),
             'asso_nom' => Reglage::valeur(CleReglage::AssoNom, ''),
             'asso_email' => Reglage::valeur(CleReglage::AssoEmailAffiche, ''),
+            'montant' => FormateurMontant::euros($adhesion->montant_encaisse),
+            'date_reglement' => $adhesion->date_reglement?->format('d/m/Y') ?? '',
+            'mode_reglement' => $adhesion->libelleModeReglement(),
         ];
     }
 

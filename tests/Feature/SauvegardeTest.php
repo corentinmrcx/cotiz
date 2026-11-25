@@ -83,6 +83,25 @@ class SauvegardeTest extends TestCase
         unlink($archive);
     }
 
+    public function test_les_attestations_et_leurs_reglages_font_l_aller_retour(): void
+    {
+        $this->adhesion()->update(['chemin_attestation' => 'attestations/2025-2026/attestation.pdf']);
+        Storage::disk('data')->put('attestations/2025-2026/attestation.pdf', 'contenu-attestation');
+        Reglage::definir(CleReglage::AttestationSignataireNom, 'Camille Martin');
+
+        $archive = app(SauvegardeApplication::class)->exporter();
+        Storage::disk('data')->deleteDirectory('attestations');
+        Reglage::definir(CleReglage::AttestationSignataireNom, 'autre');
+
+        app(SauvegardeApplication::class)->restaurer($archive);
+
+        $this->assertSame('contenu-attestation', Storage::disk('data')->get('attestations/2025-2026/attestation.pdf'));
+        $this->assertSame('attestations/2025-2026/attestation.pdf', Adhesion::query()->sole()->chemin_attestation);
+        $this->assertSame('Camille Martin', Reglage::valeur(CleReglage::AttestationSignataireNom));
+
+        unlink($archive);
+    }
+
     public function test_une_archive_qui_n_est_pas_une_sauvegarde_est_refusee_sans_rien_toucher(): void
     {
         $this->adhesion();
