@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\CleReglage;
+use App\Models\Adhesion;
+use App\Models\Reglage;
 use Illuminate\Support\Str;
 
 class NormalisateurNomFichier
@@ -22,5 +25,13 @@ class NormalisateurNomFichier
         $motsSignificatifs = array_filter($mots, fn (string $mot) => ! in_array(strtolower($mot), self::ARTICLES, true));
 
         return implode('', array_map(fn (string $mot) => ucfirst($mot), $motsSignificatifs));
+    }
+
+    public static function documentDAdhesion(string $typeDocument, Adhesion $adhesion): string
+    {
+        $association = self::nomCompact(Reglage::valeur(CleReglage::AssoNom, ''));
+        $adherent = self::segment(mb_strtoupper($adhesion->nom).' '.ucfirst((string) $adhesion->prenom));
+
+        return sprintf('%s_%s_%s_%s', $typeDocument, $association, $adhesion->saison->libelle, $adherent);
     }
 }

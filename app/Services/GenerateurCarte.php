@@ -2,12 +2,9 @@
 
 namespace App\Services;
 
-use App\Enums\CleReglage;
 use App\Models\Adhesion;
-use App\Models\Reglage;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Browsershot\Browsershot;
 
 class GenerateurCarte
 {
@@ -24,13 +21,13 @@ class GenerateurCarte
             $this->disque()->makeDirectory(dirname($base));
         }
 
-        $this->navigateur($html)
+        NavigateurChromium::charger($html)
             ->paperSize($this->enMillimetres(config('cotiz.carte.largeur')), $this->enMillimetres(config('cotiz.carte.hauteur')))
             ->margins(0, 0, 0, 0)
             ->showBackground()
             ->save($this->disque()->path($base.'.pdf'));
 
-        $this->navigateur($html)
+        NavigateurChromium::charger($html)
             ->windowSize(config('cotiz.carte.largeur'), config('cotiz.carte.hauteur') * 2 + config('cotiz.carte.espacement_faces'))
             ->deviceScaleFactor(config('cotiz.carte.facteur_echelle'))
             ->fullPage()
@@ -44,23 +41,12 @@ class GenerateurCarte
 
     public function nomFichier(Adhesion $adhesion): string
     {
-        $association = NormalisateurNomFichier::nomCompact(Reglage::valeur(CleReglage::AssoNom, ''));
-        $adherent = NormalisateurNomFichier::segment(mb_strtoupper($adhesion->nom).' '.ucfirst((string) $adhesion->prenom));
-
-        return sprintf('CarteAdherent_%s_%s_%s', $association, $adhesion->saison->libelle, $adherent);
+        return NormalisateurNomFichier::documentDAdhesion('CarteAdherent', $adhesion);
     }
 
     private function cheminSansExtension(Adhesion $adhesion): string
     {
         return 'cartes/'.$adhesion->saison->libelle.'/'.$this->nomFichier($adhesion);
-    }
-
-    private function navigateur(string $html): Browsershot
-    {
-        return Browsershot::html($html)
-            ->setChromePath(config('cotiz.chrome_path'))
-            ->noSandbox()
-            ->timeout(60);
     }
 
     private function enMillimetres(int $pixels): float
