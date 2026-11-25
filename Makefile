@@ -1,4 +1,4 @@
-.PHONY: up down logs backup restore test
+.PHONY: up down logs backup restore test check
 
 DATE := $(shell date +%F)
 
@@ -26,3 +26,7 @@ restore:
 
 test:
 	docker compose exec app php artisan test
+
+check:
+	docker compose exec -T app vendor/bin/pint --test
+	docker compose exec -T app php artisan test

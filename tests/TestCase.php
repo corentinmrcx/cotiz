@@ -3,8 +3,21 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
-    //
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->isolerDesDonneesEtDesMailsReels();
+    }
+
+    private function isolerDesDonneesEtDesMailsReels(): void
+    {
+        Storage::fake('data');
+        Mail::fake();
+    }
 }
