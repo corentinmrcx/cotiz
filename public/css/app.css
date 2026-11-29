@@ -266,6 +266,13 @@ legend { font-weight: 700; padding: 0 0.4rem; }
 }
 .bandeau-alerte a { color: inherit; font-weight: 600; }
 
+.bandeau-mails-test {
+    background: #fbeae9;
+    color: var(--rouge);
+    border-bottom-color: #f0c8c5;
+    font-weight: 600;
+}
+
 .entete-page { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
 .entete-page h1 { margin: 0; }
 

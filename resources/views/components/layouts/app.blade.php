@@ -24,6 +24,9 @@
             @endauth
         @endunless
     </header>
+    @if ($avertissementMailsTest ?? false)
+        <div class="bandeau-alerte bandeau-mails-test">{{ $avertissementMailsTest }}</div>
+    @endif
     @if (($modificationsNonExportees ?? false) && ! request()->routeIs('login'))
         <div class="bandeau-alerte">
             Certaines données ne sont pas exportées. L'export tient lieu de sauvegarde de cet outil local.
