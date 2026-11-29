@@ -28,6 +28,10 @@ class EnvoyeurAttestation
             nomFichierPdf: basename($chemin),
         ));
 
-        $adhesion->update(['date_envoi_attestation' => now()]);
+        $envoyeeLe = now();
+
+        foreach ($adhesion->adhesionsCouvertes() as $couverte) {
+            $couverte->update(['chemin_attestation' => $chemin, 'date_envoi_attestation' => $envoyeeLe]);
+        }
     }
 }

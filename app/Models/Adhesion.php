@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatutAdhesion;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,7 @@ class Adhesion extends Model
         'montant_encaisse',
         'mode_reglement',
         'date_reglement',
+        'reglee_par_adhesion_id',
         'statut',
         'date_envoi',
         'erreur_envoi',
@@ -55,6 +57,40 @@ class Adhesion extends Model
         return $this->hasMany(Destinataire::class);
     }
 
+    public function regleePar(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reglee_par_adhesion_id');
+    }
+
+    public function adhesionsReglees(): HasMany
+    {
+        return $this->hasMany(self::class, 'reglee_par_adhesion_id');
+    }
+
+    public function estRegleeParUneAutre(): bool
+    {
+        return $this->reglee_par_adhesion_id !== null;
+    }
+
+    /**
+     * L'adhésion elle-même et celles qu'elle règle, dans l'ordre des numéros :
+     * ce que couvre son attestation.
+     *
+     * @return Collection<int, self>
+     */
+    public function adhesionsCouvertes(): Collection
+    {
+        return $this->adhesionsReglees()->get()
+            ->prepend($this)
+            ->sortBy('numero')
+            ->values();
+    }
+
+    public function montantCouvert(): float
+    {
+        return (float) $this->adhesionsCouvertes()->sum(fn (self $adhesion) => (float) $adhesion->montant_encaisse);
+    }
+
     public function nomComplet(): string
     {
         return trim(mb_strtoupper($this->nom).' '.($this->prenom ?? ''));
@@ -83,8 +119,30 @@ class Adhesion extends Model
         return $this->destinataires->pluck('email')->all();
     }
 
-    /** @return list<string> */
+    /**
+     * Ce qui empêche d'émettre l'attestation de cette adhésion, en tenant compte
+     * de toutes celles qu'elle couvre.
+     *
+     * @return list<string>
+     */
     public function manquesPourAttestation(): array
+    {
+        if ($this->estRegleeParUneAutre()) {
+            return [sprintf('elle est réglée par %s, dont l\'attestation couvre déjà ce montant', $this->regleePar->nomComplet())];
+        }
+
+        $couvertes = $this->adhesionsCouvertes();
+
+        return $couvertes
+            ->flatMap(fn (self $adhesion) => array_map(
+                fn (string $manque) => $couvertes->count() > 1 ? $adhesion->numero.' : '.$manque : $manque,
+                $adhesion->manquesPropres(),
+            ))
+            ->all();
+    }
+
+    /** @return list<string> */
+    private function manquesPropres(): array
     {
         $manques = [];
 

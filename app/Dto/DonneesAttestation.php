@@ -4,6 +4,7 @@ namespace App\Dto;
 
 final readonly class DonneesAttestation
 {
+    /** @param list<LigneAttestation> $lignes adhésions couvertes, celle du payeur comprise */
     public function __construct(
         public string $saison,
         public string $adherent,
@@ -11,6 +12,7 @@ final readonly class DonneesAttestation
         public string $montantEnLettres,
         public string $dateReglement,
         public string $modeReglement,
+        public array $lignes,
         public string $assoNom,
         public string $assoAdresse,
         public string $assoEmail,

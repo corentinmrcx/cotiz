@@ -17,12 +17,12 @@ class ComposeurMail
 
     public function objet(ModeleMail $modele, Adhesion $adhesion): string
     {
-        return $this->remplacerVariables(Reglage::valeur($modele->cleObjet(), ''), $adhesion);
+        return $this->remplacerVariables(Reglage::valeur($modele->cleObjet(), ''), $adhesion, $modele);
     }
 
     public function corps(ModeleMail $modele, Adhesion $adhesion): string
     {
-        return $this->remplacerVariables(Reglage::valeur($modele->cleCorps(), ''), $adhesion);
+        return $this->remplacerVariables(Reglage::valeur($modele->cleCorps(), ''), $adhesion, $modele);
     }
 
     public function corpsHtml(ModeleMail $modele, Adhesion $adhesion): string
@@ -35,10 +35,20 @@ class ComposeurMail
         return NettoyeurHtmlMail::enTexte($this->corps($modele, $adhesion));
     }
 
-    /** @return array<string, string> */
-    public function variables(Adhesion $adhesion): array
+    /**
+     * Sur une attestation, {{montant}} est le total réglé par la personne, les
+     * adhésions qu'elle paie pour d'autres comprises ; ailleurs, c'est le montant
+     * encaissé de l'adhésion. Sans groupement, les deux sont égaux.
+     *
+     * @return array<string, string>
+     */
+    public function variables(Adhesion $adhesion, ?ModeleMail $modele = null): array
     {
         $saison = $adhesion->saison;
+
+        $montant = $modele === ModeleMail::AttestationPaiement
+            ? $adhesion->montantCouvert()
+            : $adhesion->montant_encaisse;
 
         return [
             'nom' => mb_strtoupper($adhesion->nom),
@@ -52,17 +62,17 @@ class ComposeurMail
             'tarif_enfant_seul' => FormateurMontant::euros($saison->tarif_enfant_seul),
             'asso_nom' => Reglage::valeur(CleReglage::AssoNom, ''),
             'asso_email' => Reglage::valeur(CleReglage::AssoEmailAffiche, ''),
-            'montant' => FormateurMontant::euros($adhesion->montant_encaisse),
+            'montant' => FormateurMontant::euros($montant),
             'date_reglement' => $adhesion->date_reglement?->format('d/m/Y') ?? '',
             'mode_reglement' => $adhesion->libelleModeReglement(),
         ];
     }
 
-    private function remplacerVariables(string $gabarit, Adhesion $adhesion): string
+    private function remplacerVariables(string $gabarit, Adhesion $adhesion, ?ModeleMail $modele = null): string
     {
         $texte = $gabarit;
 
-        foreach ($this->variables($adhesion) as $variable => $valeur) {
+        foreach ($this->variables($adhesion, $modele) as $variable => $valeur) {
             $texte = preg_replace('/\{\{\s*'.$variable.'\s*\}\}/', $valeur, $texte);
         }
 

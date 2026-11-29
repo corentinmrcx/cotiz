@@ -77,6 +77,34 @@
 
         .reglement strong { font-size: 10pt; }
 
+        .detail {
+            width: 100%;
+            margin: 9mm 0;
+            border-collapse: collapse;
+            background: #f4f5f4;
+            border-radius: 1.5mm;
+            overflow: hidden;
+        }
+
+        .detail th {
+            padding: 3mm 6mm;
+            text-align: left;
+            font-size: 6.5pt;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7a817d;
+        }
+
+        .detail td { padding: 3mm 6mm; border-top: 0.3mm solid #dcdfdd; }
+
+        .detail .droite { text-align: right; }
+
+        .detail tfoot td {
+            font-weight: 700;
+            border-top: 0.6mm solid var(--couleur);
+        }
+
         .mention { font-size: 8.5pt; font-style: italic; color: #4a514d; }
 
         .signature { margin: 14mm 0 0 auto; width: 75mm; }
@@ -117,17 +145,45 @@
 
     <p>{{ $attestation->signataireNom }}, {{ mb_strtolower($attestation->signataireQualite) }} de l'association {{ $attestation->assoNom }}, atteste par la présente que :</p>
 
+    @php($groupee = count($attestation->lignes) > 1)
+
     <p>
         <strong>{{ $attestation->adherent }}</strong> a réglé la somme de
         <span class="montant">{{ $attestation->montant }} €</span> ({{ $attestation->montantEnLettres }})
-        au titre de la cotisation d'adhésion au {{ $attestation->assoNom }} pour la saison {{ $attestation->saison }}.
+        @if ($groupee)
+            au titre des cotisations d'adhésion au {{ $attestation->assoNom }} pour la saison {{ $attestation->saison }},
+            pour les adhérents suivants :
+        @else
+            au titre de la cotisation d'adhésion au {{ $attestation->assoNom }} pour la saison {{ $attestation->saison }}.
+        @endif
     </p>
 
-    <section class="reglement">
-        <div><span>Adhérent</span><strong>{{ $attestation->adherent }}</strong></div>
-        <div><span>Date de paiement</span><strong>{{ $attestation->dateReglement }}</strong></div>
-        <div><span>Mode de paiement</span><strong>{{ $attestation->modeReglement }}</strong></div>
-    </section>
+    @if ($groupee)
+        <table class="detail">
+            <thead>
+                <tr><th>Adhérent</th><th>Date de paiement</th><th>Mode de paiement</th><th class="droite">Montant</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($attestation->lignes as $ligne)
+                    <tr>
+                        <td><strong>{{ $ligne->adherent }}</strong></td>
+                        <td>{{ $ligne->dateReglement }}</td>
+                        <td>{{ $ligne->modeReglement }}</td>
+                        <td class="droite">{{ $ligne->montant }} €</td>
+                    </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr><td colspan="3">Total réglé</td><td class="droite">{{ $attestation->montant }} €</td></tr>
+            </tfoot>
+        </table>
+    @else
+        <section class="reglement">
+            <div><span>Adhérent</span><strong>{{ $attestation->adherent }}</strong></div>
+            <div><span>Date de paiement</span><strong>{{ $attestation->dateReglement }}</strong></div>
+            <div><span>Mode de paiement</span><strong>{{ $attestation->modeReglement }}</strong></div>
+        </section>
+    @endif
 
     <p class="mention">Cette attestation est délivrée pour servir et valoir ce que de droit.</p>
 

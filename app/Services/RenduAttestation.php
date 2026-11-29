@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Dto\DonneesAttestation;
+use App\Dto\LigneAttestation;
 use App\Enums\CleReglage;
 use App\Models\Adhesion;
 use App\Models\Reglage;
@@ -35,14 +36,16 @@ class RenduAttestation
     public function donnees(Adhesion $adhesion): DonneesAttestation
     {
         $saison = $adhesion->saison;
+        $total = $adhesion->montantCouvert();
 
         return new DonneesAttestation(
             saison: $saison->libelle,
             adherent: $adhesion->prenomNom(),
-            montant: FormateurMontant::eurosAvecCentimes($adhesion->montant_encaisse),
-            montantEnLettres: MontantEnLettres::euros($adhesion->montant_encaisse ?? 0),
+            montant: FormateurMontant::eurosAvecCentimes($total),
+            montantEnLettres: MontantEnLettres::euros($total),
             dateReglement: $adhesion->date_reglement?->format('d/m/Y') ?? '',
             modeReglement: $adhesion->libelleModeReglement(),
+            lignes: $this->lignes($adhesion),
             assoNom: Reglage::valeur(CleReglage::AssoNom, ''),
             assoAdresse: Reglage::valeur(CleReglage::AssoAdresse, ''),
             assoEmail: Reglage::valeur(CleReglage::AssoEmailAffiche, ''),
@@ -54,5 +57,18 @@ class RenduAttestation
             logo: DataUri::depuisLeDisqueData(Reglage::valeur(CleReglage::AttestationLogo)),
             signature: DataUri::depuisLeDisqueData(Reglage::valeur(CleReglage::AttestationSignature)),
         );
+    }
+
+    /** @return list<LigneAttestation> */
+    private function lignes(Adhesion $adhesion): array
+    {
+        return $adhesion->adhesionsCouvertes()
+            ->map(fn (Adhesion $couverte) => new LigneAttestation(
+                adherent: $couverte->prenomNom(),
+                montant: FormateurMontant::eurosAvecCentimes($couverte->montant_encaisse),
+                dateReglement: $couverte->date_reglement?->format('d/m/Y') ?? '',
+                modeReglement: $couverte->libelleModeReglement(),
+            ))
+            ->all();
     }
 }

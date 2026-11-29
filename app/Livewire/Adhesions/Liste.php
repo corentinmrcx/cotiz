@@ -154,7 +154,7 @@ class Liste extends Component
         }
 
         return $saison->adhesions()
-            ->with('destinataires')
+            ->with(['destinataires', 'regleePar', 'adhesionsReglees'])
             ->when($this->statut !== '', fn ($requete) => $requete->where('statut', $this->statut))
             ->orderBy('numero')
             ->get();

@@ -54,7 +54,14 @@
                     @forelse ($adhesions as $adhesion)
                         <tr>
                             <td>{{ $adhesion->numero }}</td>
-                            <td class="nowrap">{{ $adhesion->nomComplet() }}</td>
+                            <td class="nowrap">
+                                {{ $adhesion->nomComplet() }}
+                                @if ($adhesion->estRegleeParUneAutre())
+                                    <small class="aide-ligne aide-ligne-souple">Réglée par {{ $adhesion->regleePar->numero }}</small>
+                                @elseif ($adhesion->adhesionsReglees->isNotEmpty())
+                                    <small class="aide-ligne aide-ligne-souple">Règle aussi {{ $adhesion->adhesionsReglees->pluck('numero')->implode(', ') }}</small>
+                                @endif
+                            </td>
                             <td class="nowrap">{{ $adhesion->nb_adultes }} ad. / {{ $adhesion->nbEnfants() }} enf.</td>
                             <td>{{ \App\Services\FormateurMontant::euros($adhesion->cotisation_calculee) }} €</td>
                             <td>{{ implode(', ', $adhesion->emailsDestinataires()) }}</td>
@@ -81,9 +88,11 @@
                                     <div class="menu-actions-liste">
                                         <button type="button" wire:click="renvoyer({{ $adhesion->id }})" wire:confirm="Envoyer la carte {{ $adhesion->numero }} par mail ?" @disabled($traitement)>{{ $adhesion->statut === \App\Enums\StatutAdhesion::AEnvoyer ? 'Envoyer' : 'Renvoyer' }}</button>
                                         @php($manquesAttestation = $adhesion->manquesPourAttestation())
-                                        @if ($manquesAttestation === [])
+                                        @if ($adhesion->estRegleeParUneAutre())
+                                            <button type="button" disabled title="L'attestation de paiement est émise au nom de la personne qui a réglé.">Réglée par {{ $adhesion->regleePar->nomComplet() }}</button>
+                                        @elseif ($manquesAttestation === [])
                                             <a href="{{ route('attestations.generer', $adhesion) }}" target="_blank">Aperçu de l'attestation</a>
-                                            <button type="button" wire:click="envoyerAttestation({{ $adhesion->id }})" wire:confirm="Envoyer l'attestation de paiement {{ $adhesion->numero }} par mail à {{ implode(', ', $adhesion->emailsDestinataires()) }} ?" @disabled($traitement)>{{ $adhesion->date_envoi_attestation ? 'Renvoyer l\'attestation' : 'Envoyer l\'attestation' }}</button>
+                                            <button type="button" wire:click="envoyerAttestation({{ $adhesion->id }})" wire:confirm="Envoyer l'attestation de paiement {{ $adhesion->numero }}{{ $adhesion->adhesionsReglees->isEmpty() ? '' : ' (couvrant aussi '.$adhesion->adhesionsReglees->pluck('numero')->implode(', ').')' }} par mail à {{ implode(', ', $adhesion->emailsDestinataires()) }} ?" @disabled($traitement)>{{ $adhesion->date_envoi_attestation ? 'Renvoyer l\'attestation' : 'Envoyer l\'attestation' }}</button>
                                         @else
                                             <button type="button" disabled title="{{ ucfirst(implode(' ; ', $manquesAttestation)) }}">Attestation indisponible</button>
                                         @endif

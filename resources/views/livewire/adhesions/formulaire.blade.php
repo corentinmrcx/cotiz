@@ -45,6 +45,21 @@
                 @error('form.date_reglement') <span class="champ-erreur">{{ $message }}</span> @enderror
             </label>
         </div>
+        @if ($adhesionsReglees->isNotEmpty())
+            <p class="aide">Cette adhésion règle aussi : {{ $adhesionsReglees->map(fn ($reglee) => $reglee->numero.' '.$reglee->nomComplet())->implode(', ') }}. Son attestation couvre l'ensemble.</p>
+        @elseif ($payeusesPossibles->isNotEmpty())
+            <label>Réglée par
+                <select wire:model="form.reglee_par_adhesion_id">
+                    <option value="">Elle-même</option>
+                    @foreach ($payeusesPossibles as $payeuse)
+                        <option value="{{ $payeuse->id }}">{{ $payeuse->numero }} — {{ $payeuse->nomComplet() }}</option>
+                    @endforeach
+                </select>
+                @error('form.reglee_par_adhesion_id') <span class="champ-erreur">{{ $message }}</span> @enderror
+            </label>
+            <p class="aide">À renseigner quand une autre personne a payé cette cotisation : l'attestation de paiement sera émise à son nom, pour l'ensemble de ce qu'elle a réglé.</p>
+        @endif
+
         <div class="actions">
             <button type="submit" class="bouton">Enregistrer</button>
             <a class="bouton secondaire" href="{{ route('adhesions') }}">Annuler</a>

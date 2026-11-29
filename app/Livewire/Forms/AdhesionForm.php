@@ -27,6 +27,8 @@ class AdhesionForm extends Form
 
     public string $date_reglement = '';
 
+    public ?int $reglee_par_adhesion_id = null;
+
     public function rules(): array
     {
         return [
@@ -38,6 +40,7 @@ class AdhesionForm extends Form
             'nb_enfants_seuls' => ['required', 'integer', 'min:0'],
             'mode_reglement' => ['nullable', 'in:Chèque,Espèces,Virement,CB'],
             'date_reglement' => ['nullable', 'date'],
+            'reglee_par_adhesion_id' => ['nullable', 'integer'],
         ];
     }
 
@@ -52,6 +55,7 @@ class AdhesionForm extends Form
             'nb_enfants_seuls' => 'nombre d\'enfants seuls',
             'mode_reglement' => 'mode de règlement',
             'date_reglement' => 'date de règlement',
+            'reglee_par_adhesion_id' => 'adhésion qui a réglé',
         ];
     }
 
@@ -66,6 +70,7 @@ class AdhesionForm extends Form
         $this->montant_encaisse = $adhesion->montant_encaisse === null ? null : (float) $adhesion->montant_encaisse;
         $this->mode_reglement = $adhesion->mode_reglement ?? '';
         $this->date_reglement = $adhesion->date_reglement?->format('Y-m-d') ?? '';
+        $this->reglee_par_adhesion_id = $adhesion->reglee_par_adhesion_id;
     }
 
     public function versLigne(): LigneAdhesion
