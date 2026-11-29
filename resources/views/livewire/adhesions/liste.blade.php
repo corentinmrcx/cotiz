@@ -64,7 +64,7 @@
                                     <small class="aide-ligne">{{ $adhesion->date_envoi->format('d/m/Y H:i') }}</small>
                                 @endif
                                 @if ($adhesion->date_envoi_attestation)
-                                    <small class="aide-ligne">Attestation envoyée le {{ $adhesion->date_envoi_attestation->format('d/m/Y H:i') }}</small>
+                                    <small class="aide-ligne aide-ligne-souple">Attestation envoyée le {{ $adhesion->date_envoi_attestation->format('d/m/Y H:i') }}</small>
                                 @endif
                             </td>
                             <td>
