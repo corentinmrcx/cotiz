@@ -83,6 +83,21 @@ taper. Les fois suivantes : `docker compose up -d`.
 
 Aperçu du gabarit de carte sur données fictives : `/cartes/apercu`.
 
+### Tester sans écrire aux adhérents
+
+L'installation qui sert à essayer une évolution est souvent celle qui sert à
+envoyer pour de vrai. Deux variables du `.env` mettent les envois sous cloche,
+sans toucher aux Réglages SMTP :
+
+| Variable | Effet |
+|---|---|
+| `MAIL_REDIRECTION_TEST=moi@example.org` | Tous les mails partent vers cette seule adresse — destinataires, copies et copie cachée comprises — l'objet rappelant les adresses d'origine |
+| `MAIL_ENVOI_ACTIF=false` | Aucun mail ne sort, l'envoi est abandonné et journalisé |
+
+Les variables sont injectées au démarrage du conteneur : `docker compose up -d`
+après modification. Tant que l'une des deux est en place, un bandeau rouge le
+rappelle sur tous les écrans — l'oubli est le seul vrai risque.
+
 ## Architecture
 
 ### Choix structurants

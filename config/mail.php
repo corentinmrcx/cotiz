@@ -115,4 +115,22 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Mode test des envois
+    |--------------------------------------------------------------------------
+    |
+    | Cette installation locale sert aussi d'installation de production : ces
+    | deux réglages permettent de tester des envois sans écrire aux adhérents.
+    | Avec une adresse de redirection, tous les mails (destinataires, copies et
+    | copies cachées) partent vers cette seule adresse. Avec un envoi inactif,
+    | plus aucun mail ne sort. Un bandeau le rappelle dans l'application tant
+    | que l'un des deux est en place.
+    |
+    */
+
+    'redirection_test' => env('MAIL_REDIRECTION_TEST'),
+
+    'envoi_actif' => env('MAIL_ENVOI_ACTIF', true),
+
 ];

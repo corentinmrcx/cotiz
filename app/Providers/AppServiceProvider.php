@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Services\EtatSauvegarde;
+use App\Services\ModeTestMails;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,8 +24,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(MessageSending::class, ModeTestMails::class);
+
         View::composer('components.layouts.app', function ($vue) {
             $vue->with('modificationsNonExportees', app(EtatSauvegarde::class)->modificationsNonExportees());
+            $vue->with('avertissementMailsTest', ModeTestMails::avertissement());
         });
     }
 }
